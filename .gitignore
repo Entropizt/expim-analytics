@@ -1,0 +1,6 @@
+.env
+*.bak
+logs/
+.agent_backups/
+*.db
+__pycache__/
