@@ -35,7 +35,7 @@ function renderMarketplaces(rows, sales) {
   sales.forEach((s) => { const st = (stats[s.marketplace] = stats[s.marketplace] || { orders: 0, qty: 0 }); st.orders++; st.qty += Number(s.qty) || 0; });
   fill('table-marketplaces', 8, rows.map((r) => { const st = stats[r.marketplace] || { orders: 0, qty: 0 };
     return `<tr><td>${badge(r.marketplace)}</td><td>${qty(st.orders)}</td><td>${qty(st.qty)}</td><td>${money(r.revenue)}</td>` +
-      `<td title="Комиссия + логистика + реклама">${money(r.expenses)}</td><td>—</td><td>—</td><td${neg(r.net_profit)}>${money(r.net_profit)}</td></tr>`;
+      `<td>${money(r.commission)}</td><td>${money(r.logistics)}</td><td>${money(r.ads)}</td><td${neg(r.net_profit)}>${money(r.net_profit)}</td></tr>`;
   }).join(''), 'Нет продаж за выбранный период');
 }
 

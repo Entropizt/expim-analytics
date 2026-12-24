@@ -125,9 +125,11 @@ def calculate_dashboard(db_path: str = db.DEFAULT_DB, date_from: Optional[str] =
         for key in ("revenue", "cogs_fifo", "expenses"):
             row[key] += sale[key]
         market = by_market.setdefault(sale["marketplace"], {
-            "marketplace": sale["marketplace"], "revenue": 0.0, "expenses": 0.0, "net_profit": 0.0})
+            "marketplace": sale["marketplace"], "revenue": 0.0, "commission": 0.0,
+            "logistics": 0.0, "ads": 0.0, "expenses": 0.0, "net_profit": 0.0})
         market["revenue"] += sale["revenue"]
-        market["expenses"] += sale["expenses"]
+        for key in ("commission", "logistics", "ads", "expenses"):
+            market[key] += float(sale.get(key) or 0.0)
         market["net_profit"] += sale["revenue"] - sale["cogs_fifo"] - sale["expenses"]
 
     for row in by_product.values():
@@ -136,7 +138,7 @@ def calculate_dashboard(db_path: str = db.DEFAULT_DB, date_from: Optional[str] =
             row[key] = _round(row[key])
         row["margin_pct"] = _percent(row["net_profit"], row["revenue"])
     for row in by_market.values():
-        for key in ("revenue", "expenses", "net_profit"):
+        for key in ("revenue", "commission", "logistics", "ads", "expenses", "net_profit"):
             row[key] = _round(row[key])
 
     return {
