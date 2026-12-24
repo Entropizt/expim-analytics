@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EXPIM — Управленческая аналитика</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <h1>EXPIM — Управленческая аналитика</h1>
+    <div class="filters">
+      <label>С <input type="date" id="date-from"></label>
+      <label>По <input type="date" id="date-to"></label>
+      <button type="button" class="primary" id="btn-apply">Применить</button>
+      <button type="button" class="ghost" id="btn-reset">Сбросить</button>
+    </div>
+    <div class="filters">
+      <button type="button" class="primary" id="btn-open-purchase">+ Поступление</button>
+      <button type="button" id="btn-open-sale">+ Продажа</button>
+    </div>
+  </header>
+
+  <!-- Скрытая форма добавления поступления -->
+  <section class="panel" id="panel-purchase">
+    <h2>Новое поступление</h2>
+    <form id="form-purchase">
+      <div class="form-grid">
+        <label>Дата <input type="date" name="purchase_date" required></label>
+        <label>Товар <input type="text" name="product_name" list="product-list" placeholder="Наименование товара" required></label>
+        <label>Количество <input type="number" name="qty" min="1" step="1" value="1" required></label>
+        <label>Цена закупки, ₽ <input type="number" name="unit_cost" min="0" step="0.01" value="0" required></label>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="primary">Сохранить поступление</button>
+        <button type="button" class="ghost" data-close="panel-purchase">Отмена</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Скрытая форма добавления продажи -->
+  <section class="panel" id="panel-sale">
+    <h2>Новая продажа</h2>
+    <form id="form-sale">
+      <div class="form-grid">
+        <label>Дата <input type="date" name="sale_date" required></label>
+        <label>Площадка <select name="marketplace"><option value="Ozon">Ozon</option><option value="WB">WB</option></select></label>
+        <label>Товар <input type="text" name="product_name" list="product-list" placeholder="Наименование товара" required></label>
+        <label>Количество <input type="number" name="qty" min="1" step="1" value="1" required></label>
+        <label>Цена продажи, ₽ <input type="number" name="unit_price" min="0" step="0.01" value="0" required></label>
+        <label>Комиссия, ₽ <input type="number" name="commission" min="0" step="0.01" value="0"></label>
+        <label>Логистика, ₽ <input type="number" name="logistics" min="0" step="0.01" value="0"></label>
+        <label>Реклама, ₽ <input type="number" name="ads" min="0" step="0.01" value="0"></label>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="primary">Сохранить продажу</button>
+        <button type="button" class="ghost" data-close="panel-sale">Отмена</button>
+      </div>
+    </form>
+  </section>
+
+  <datalist id="product-list"></datalist>
+
+  <!-- Сетка из 5 KPI-карточек -->
+  <section class="kpi-grid" id="kpi-grid">
+    <div class="kpi" id="kpi-revenue"><div class="label">Выручка</div><div class="value">—</div><div class="sub">за период</div></div>
+    <div class="kpi" id="kpi-profit"><div class="label">Чистая прибыль</div><div class="value">—</div><div class="sub">после всех расходов</div></div>
+    <div class="kpi" id="kpi-margin"><div class="label">Маржинальность</div><div class="value">—</div><div class="sub">по выручке</div></div>
+    <div class="kpi" id="kpi-cogs"><div class="label">Себестоимость FIFO</div><div class="value">—</div><div class="sub">списано по продажам</div></div>
+    <div class="kpi" id="kpi-stock"><div class="label">Остаток на складе</div><div class="value">—</div><div class="sub">штук всего</div></div>
+  </section>
+
+  <section class="card">
+    <h2>Показатели по товарам</h2>
+    <div class="table-scroll"><table id="table-products">
+      <thead><tr><th>Товар</th><th>Продано, шт</th><th>Выручка, ₽</th><th>Себестоимость, ₽</th><th>Прибыль, ₽</th><th>Маржа, %</th></tr></thead>
+      <tbody><tr><td colspan="6" class="empty">Данные загружаются…</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="card">
+    <h2>Показатели по маркетплейсам</h2>
+    <div class="table-scroll"><table id="table-marketplaces">
+      <thead><tr><th>Площадка</th><th>Заказов</th><th>Продано, шт</th><th>Выручка, ₽</th><th>Комиссия, ₽</th><th>Логистика, ₽</th><th>Реклама, ₽</th><th>Прибыль, ₽</th></tr></thead>
+      <tbody><tr><td colspan="8" class="empty">Данные загружаются…</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="card">
+    <h2>Остатки на складе</h2>
+    <div class="table-scroll"><table id="table-stock">
+      <thead><tr><th>Товар</th><th>Остаток, шт</th><th>Средняя себестоимость, ₽</th><th>Стоимость остатка, ₽</th></tr></thead>
+      <tbody><tr><td colspan="4" class="empty">Данные загружаются…</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="card">
+    <h2>Продажи (детализация FIFO)</h2>
+    <div class="table-scroll"><table id="table-sales">
+      <thead><tr><th class="caret">Дата</th><th>Площадка</th><th>Товар</th><th>Кол-во, шт</th><th>Цена, ₽</th><th>Выручка, ₽</th><th>Себестоимость, ₽</th><th>Прибыль, ₽</th></tr></thead>
+      <tbody><tr><td colspan="8" class="empty">Данные загружаются…</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="card">
+    <h2>Поступления товаров</h2>
+    <div class="table-scroll"><table id="table-purchases">
+      <thead><tr><th>Дата</th><th>Товар</th><th>Кол-во, шт</th><th>Цена закупки, ₽</th><th>Сумма, ₽</th></tr></thead>
+      <tbody><tr><td colspan="5" class="empty">Данные загружаются…</td></tr></tbody>
+    </table></div>
+  </section>
+
+</div>
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <h2>Параметры периода</h2>
+  <div class="form-grid">
+    <label>С <input type="date" id="drawer-date-from"></label>
+    <label>По <input type="date" id="drawer-date-to"></label>
+  </div>
+  <div class="form-actions">
+    <button type="button" class="primary" id="drawer-apply">Применить</button>
+    <button type="button" class="ghost" id="drawer-close">Закрыть</button>
+  </div>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>
