@@ -1,0 +1,8 @@
+Создай компактный файл tests/test_fifo.py (95-125 строк) на стандартной библиотеке unittest:
+1. Импортирует db и analytics (при необходимости добавив корень проекта в sys.path).
+2. Использует tempfile.TemporaryDirectory(), вызывает db.init_db(db_path) и db.seed_if_empty(db_path).
+3. Проверяет calculate_dashboard(db_path): revenue == 6900, cogs_fifo == 4000, expenses == 1290, net_profit == 1610, stock_value == 2800.
+4. Проверяет фильтр date_from="2026-12-06", date_to="2026-12-07": revenue == 3900, cogs_fifo == 2200, expenses == 740, net_profit == 960.
+5. Проверяет добавление продажи 1 шт "Товар А" и пересчет остатка (stock_value == 1800).
+
+При вызове list_directory передавай "path": ".". Не вызывай системные команды, запиши tests/test_fifo.py за один вызов write_file.

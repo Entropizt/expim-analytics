@@ -1,0 +1,11 @@
+Создай два компактных файла:
+1. sql/analytics_report.sql (30-50 строк) — аналитический SQL-запрос к SQLite с CTE, который рассчитывает выручку, расходы (комиссия, логистика, реклама) и маржинальный доход до FIFO в разрезе товаров и маркетплейсов.
+2. app.py (120-155 строк) на стандартной библиотеке Python (http.server.ThreadingHTTPServer, BaseHTTPRequestHandler, json, urllib.parse, pathlib):
+   - При запуске вызывает db.init_db() и db.seed_if_empty().
+   - GET / отдает static/index.html (UTF-8), GET /static/styles.css отдает static/styles.css (text/css), GET /static/app.js отдает static/app.js (application/javascript).
+   - GET /api/dashboard читает query-параметры date_from и date_to и отдает JSON от analytics.calculate_dashboard(date_from=..., date_to=...).
+   - POST /api/purchases принимает JSON и вызывает db.add_purchase(...), возвращает 201 JSON {"status": "ok"}.
+   - POST /api/sales принимает JSON и вызывает db.add_sale(...), возвращает 201 JSON {"status": "ok"}.
+   - При старте запускается на 127.0.0.1:8000 и печатает в консоль: "EXPIM Analytics running at http://127.0.0.1:8000".
+
+При вызове list_directory передавай "path": ".". Не вызывай системные команды, запиши оба файла за отдельные вызовы write_file.

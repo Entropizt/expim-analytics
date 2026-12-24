@@ -1,0 +1,15 @@
+Создай компактный файл analytics.py (140-175 строк) на стандартной библиотеке Python:
+1. Импортирует db.
+2. Функция calculate_dashboard(db_path: str = db.DEFAULT_DB, date_from: str | None = None, date_to: str | None = None) -> dict:
+   - Берет данные из db.fetch_all_data(db_path).
+   - Сортирует поступления по (purchase_date, id) и продажи по (sale_date, id).
+   - Считает себестоимость каждой продажи строго методом FIFO по хронологической очереди партий (безопасно обрабатывая случай, если очередь партий опустела), формируя список fifo_batches для каждой продажи (например: [{"date": "2026-12-01", "qty": 1, "unit_cost": 800}, ...]).
+   - Фильтрует продажи по date_from / date_to (если переданы непустые строки YYYY-MM-DD) для расчета показателей периода:
+     * kpi: revenue, cogs_fifo, expenses (commission + logistics + ads), net_profit, margin_pct, stock_value (остаток в деньгах на конец всех партий).
+     * inventory: список по товарам (product_name, qty_left, stock_value).
+     * by_product: список по товарам за период (product_name, qty_sold, revenue, cogs_fifo, expenses, net_profit, margin_pct).
+     * by_marketplace: список по площадкам за период (marketplace, revenue, expenses, net_profit).
+     * sales: список продаж за период с cogs_fifo, profit и fifo_batches.
+     * purchases: список поступлений (с фильтрацией по date_from / date_to, если заданы).
+
+При вызове list_directory передавай "path": ".". Не вызывай системные команды, запиши файл analytics.py за один вызов write_file.
